@@ -14,14 +14,13 @@
 #include <signal.h>
 
 #include "audio.h"
-#include "config_reader.h"
 #include "pw_config.h"
 #include "serial_com.h"
 #include "logging_str.h"
 
 static int8_t total_track_number;
 static int pipeline[2];
-AudioMappings *config_map;
+static AudioMappings *config_map;
 
 static inline void print_help_message(){
   printf("Command format: soundboard -[required flag] [argument] --[optional flag] [argument]\n"
@@ -44,7 +43,7 @@ static inline bool help_flag_present(const int argc, char *argv[]){
   return false;
 }
 
-void termination_handler(int signal){
+static void termination_handler(int signal){
   deinit_av_objects(total_track_number); // deinitialize the audio and pipewire top level objects for easy cleanup at the time of exit. 
   deinit_pipewire();
   deinit_audio_mapping(config_map);
@@ -65,9 +64,6 @@ int main(int argc, char  *argv[]){
   }
   // Registering some basic signal handlers for the programme. 
   signal(SIGINT, termination_handler);  
-  signal(SIGTERM, termination_handler);
-  signal(SIGKILL, termination_handler);
-  signal(SIGSTOP, termination_handler);
   
   const size_t buff_len=strlen(getenv("HOME"))+strlen("/.config/soundboard");
   char homepath[buff_len+1];
@@ -105,7 +101,7 @@ int main(int argc, char  *argv[]){
       }
     }else if (strcmp(argv[i], "--track")==0){
       if (i+1<argc){
-        total_track_number=atoi(argv[i+1]);
+        total_track_number=(int8_t) atoi(argv[i+1]);
       }else{
         fprintf(stderr, "%sDefault total track mapping to 6 as no input was provided.\n", INFO_LOG_STR);
       }

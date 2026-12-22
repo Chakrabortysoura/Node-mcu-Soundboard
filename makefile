@@ -39,5 +39,5 @@ clean:
 
 # Bear command to generate a compile_command.json file for the project which works with clangd lsp support in my nvim
 bear: 
-	bear -- make all
+	bear -- make clean all
 
